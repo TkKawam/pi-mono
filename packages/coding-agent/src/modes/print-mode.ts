@@ -23,6 +23,8 @@ export interface PrintModeOptions {
 	initialMessage?: string;
 	/** Images to attach to the initial message */
 	initialImages?: ImageContent[];
+	/** Continue from last tool result without adding a new message (for resuming interrupted sessions) */
+	autoContinue?: boolean;
 }
 
 /**
@@ -119,6 +121,8 @@ export async function runPrintMode(runtimeHost: AgentSessionRuntime, options: Pr
 
 		if (initialMessage) {
 			await session.prompt(initialMessage, { images: initialImages });
+		} else if (options.autoContinue) {
+			await session.continue();
 		}
 
 		for (const message of messages) {

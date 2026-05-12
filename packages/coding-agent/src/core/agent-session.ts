@@ -1171,6 +1171,17 @@ export class AgentSession {
 	}
 
 	/**
+	 * Continue from the current session without adding a new message.
+	 * The last message in the session must be a tool result (not an assistant message).
+	 * Use this to resume a session that was interrupted mid-task.
+	 * @throws Error if the agent is already processing
+	 * @throws Error if the last message is an assistant message
+	 */
+	async continue(): Promise<void> {
+		await this.agent.continue();
+	}
+
+	/**
 	 * Queue a steering message while the agent is running.
 	 * Delivered after the current assistant turn finishes executing its tool calls,
 	 * before the next LLM call.
