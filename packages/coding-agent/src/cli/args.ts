@@ -19,6 +19,7 @@ export interface Args {
 	continue?: boolean;
 	resume?: boolean;
 	autoContinue?: boolean;
+	maxTurns?: number;
 	help?: boolean;
 	version?: boolean;
 	mode?: Mode;
@@ -83,6 +84,9 @@ export function parseArgs(args: string[]): Args {
 			result.resume = true;
 		} else if (arg === "--auto-continue") {
 			result.autoContinue = true;
+		} else if (arg === "--max-turns" && i + 1 < args.length) {
+			const n = parseInt(args[++i], 10);
+			if (!Number.isNaN(n) && n > 0) result.maxTurns = n;
 		} else if (arg === "--provider" && i + 1 < args.length) {
 			result.provider = args[++i];
 		} else if (arg === "--model" && i + 1 < args.length) {
@@ -227,6 +231,7 @@ ${chalk.bold("Options:")}
   --continue, -c                 Continue previous session
   --resume, -r                   Select a session to resume
   --auto-continue                Resume session from last tool result without adding a new message
+  --max-turns <n>                Stop after n turns (default: no limit)
   --session <path|id>            Use specific session file or partial UUID
   --fork <path|id>               Fork specific session file or partial UUID into a new session
   --session-dir <dir>            Directory for session storage and lookup

@@ -108,6 +108,8 @@ export interface AgentOptions {
 	transport?: Transport;
 	maxRetryDelayMs?: number;
 	toolExecution?: ToolExecutionMode;
+	/** Stop the agent after this many turns. Undefined means no limit. */
+	maxTurns?: number;
 }
 
 class PendingMessageQueue {
@@ -186,6 +188,8 @@ export class Agent {
 	public maxRetryDelayMs?: number;
 	/** Tool execution strategy for assistant messages that contain multiple tool calls. */
 	public toolExecution: ToolExecutionMode;
+	/** Maximum number of turns before stopping. Undefined means no limit. */
+	public maxTurns?: number;
 
 	constructor(options: AgentOptions = {}) {
 		this._state = createMutableAgentState(options.initialState);
@@ -204,6 +208,7 @@ export class Agent {
 		this.transport = options.transport ?? "auto";
 		this.maxRetryDelayMs = options.maxRetryDelayMs;
 		this.toolExecution = options.toolExecution ?? "parallel";
+		this.maxTurns = options.maxTurns;
 	}
 
 	/**
@@ -432,6 +437,16 @@ export class Agent {
 				return this.steeringQueue.drain();
 			},
 			getFollowUpMessages: async () => this.followUpQueue.drain(),
+			shouldStopAfterTurn:
+				this.maxTurns !== undefined
+					? (() => {
+							let turnCount = 0;
+							return () => {
+								turnCount++;
+								return turnCount >= this.maxTurns!;
+							};
+						})()
+					: undefined,
 		};
 	}
 
